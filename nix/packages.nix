@@ -1,4 +1,4 @@
-{ pkgs, lib }:
+{ pkgs, ... }:
 let
   buildToolchain = with pkgs; [
     autoconf

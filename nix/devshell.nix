@@ -1,7 +1,7 @@
 {
   pkgs,
-  lib,
   packages-defs,
+  ...
 }:
 
 pkgs.mkShell {

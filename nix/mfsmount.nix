@@ -13,7 +13,7 @@ pkgs.stdenv.mkDerivation {
   src = lib.cleanSourceWith {
     src = ../.;
     filter =
-      path: type:
+      path: _type:
       let
         base = baseNameOf (toString path);
       in

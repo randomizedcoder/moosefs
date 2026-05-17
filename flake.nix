@@ -19,7 +19,7 @@
           inherit system;
           overlays = [ (import ./nix/overlays/fuse3.nix) ];
         };
-        lib = pkgs.lib;
+        inherit (pkgs) lib;
 
         # mfsmount.c expects FUSE_CAP_OVER_IO_URING from libfuse 3.18+ when
         # HAVE_FUSE3_URING is set. Fail fast with a clear message if the
@@ -34,6 +34,7 @@
         mfsmount = import ./nix/mfsmount.nix { inherit pkgs lib packages-defs; };
         mfsmount-no-uring = import ./nix/mfsmount-no-uring.nix { inherit pkgs lib packages-defs; };
         devshell = import ./nix/devshell.nix { inherit pkgs lib packages-defs; };
+        hygieneChecks = import ./nix/checks { inherit pkgs self; };
       in
       fuseAssertion {
         packages = {
@@ -44,6 +45,14 @@
         devShells.default = devshell;
 
         formatter = pkgs.nixfmt;
+
+        # `nix flake check` runs everything here. Hygiene checks for the
+        # flake itself (nixfmt / deadnix / statix / nil) plus the two
+        # build derivations as compile-gates.
+        checks = hygieneChecks // {
+          build-default = mfsmount;
+          build-no-uring = mfsmount-no-uring;
+        };
       }
     );
 }

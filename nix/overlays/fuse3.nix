@@ -7,8 +7,8 @@
 #
 # When nixpkgs catches up to 3.18+, drop this file and remove the
 # overlay reference in flake.nix.
-final: prev: {
-  fuse3 = prev.fuse3.overrideAttrs (old: rec {
+_final: prev: {
+  fuse3 = prev.fuse3.overrideAttrs (_old: rec {
     version = "3.18.2";
     src = prev.fetchurl {
       url = "https://github.com/libfuse/libfuse/archive/refs/tags/fuse-${version}.tar.gz";
