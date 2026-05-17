@@ -1,0 +1,24 @@
+# clang-tidy configuration for MooseFS — FUSE-aware pedantic set.
+# Used by nix/analysis/clang-tidy.nix.
+#
+# concurrency-* is the key addition for FUSE: catches data races,
+# missing locks, and atomic-vs-non-atomic mismatches in the multi-
+# threaded callback model.
+
+Checks: >
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  concurrency-*,
+  misc-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -readability-magic-numbers,
+  -readability-identifier-length,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions
+
+WarningsAsErrors: ''
+HeaderFilterRegex: 'mfsclient/.*|mfscommon/.*'
+FormatStyle: file

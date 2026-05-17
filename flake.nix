@@ -35,24 +35,30 @@
         mfsmount-no-uring = import ./nix/mfsmount-no-uring.nix { inherit pkgs lib packages-defs; };
         devshell = import ./nix/devshell.nix { inherit pkgs lib packages-defs; };
         hygieneChecks = import ./nix/checks { inherit pkgs self; };
+        analysis = import ./nix/analysis { inherit pkgs lib mfsmount; };
       in
       fuseAssertion {
         packages = {
           default = mfsmount;
           inherit mfsmount mfsmount-no-uring;
-        };
+        }
+        // analysis.packages;
 
         devShells.default = devshell;
 
         formatter = pkgs.nixfmt;
 
         # `nix flake check` runs everything here. Hygiene checks for the
-        # flake itself (nixfmt / deadnix / statix / nil) plus the two
-        # build derivations as compile-gates.
-        checks = hygieneChecks // {
-          build-default = mfsmount;
-          build-no-uring = mfsmount-no-uring;
-        };
+        # flake itself (nixfmt / deadnix / statix / nil), two build
+        # derivations as compile-gates, and one baseline-diff check per
+        # gating C-analysis tool.
+        checks =
+          hygieneChecks
+          // analysis.checks
+          // {
+            build-default = mfsmount;
+            build-no-uring = mfsmount-no-uring;
+          };
       }
     );
 }

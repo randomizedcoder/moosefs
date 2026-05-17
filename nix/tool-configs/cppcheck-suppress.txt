@@ -1,0 +1,3 @@
+# cppcheck suppression list. Lines look like: <id>:<file>:<line>
+# Initially empty; populated only when a finding is reviewed and
+# justified.
