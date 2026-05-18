@@ -482,12 +482,13 @@ void mfstoolsexe(cv_t *cv) {
 		usagefull(cv);
 	}
 	if (cv->argc == 2 && strcmp(cv->argv[1], "create") == 0) {
+		size_t nameptr_size = sizeof(symlinkErrRap) - 24 - COMM_PREFIX_LEN;
 		fprintf(stderr,"create symlinks\n");
 		while (tab->name) {
 			if (!(tab->flags&(HIDE_F))) {// (HIDE_F|OBSOLETE_F)
-				strcpy(nameptr, tab->name);
+				snprintf(nameptr, nameptr_size, "%s", tab->name);
 				if (symlink(cv->argv[0], symlinkstr) < 0) {
-					strcat(nameptr, "'");
+					snprintf(nameptr, nameptr_size, "%s'", tab->name);
 					perror(symlinkErrRap);
 				} else {
 					fprintf(stderr,"\tlink '%s' done\n", symlinkstr);
