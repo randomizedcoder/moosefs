@@ -254,7 +254,7 @@ int open_master_conn(const char *name, uint32_t *inode, mode_t *mode, uint64_t *
 	for (;;) {
 		rpathlen = strlen(rpath);
 		if (rpathlen+strlen("/.masterinfo")<PATH_MAX) {
-			strcpy(rpath+rpathlen,"/.masterinfo");
+			memcpy(rpath+rpathlen,"/.masterinfo",sizeof("/.masterinfo"));
 			if (lstat(rpath,&stb)==0) {
 				if ((stb.st_ino==0x7FFFFFFF || stb.st_ino==0x7FFFFFFE) && stb.st_nlink==1 && stb.st_uid==0 && stb.st_gid==0 && (stb.st_size==10 || stb.st_size==14 || stb.st_size==22)) {
 					if (stb.st_ino==0x7FFFFFFE && inode!=NULL) {	// meta master
@@ -265,24 +265,10 @@ int open_master_conn(const char *name, uint32_t *inode, mode_t *mode, uint64_t *
 						(*inode)&=INODE_VALUE_MASK;
 					}
 					fd = open(rpath,O_RDONLY);
-					if (stb.st_size==10) {
-						if (read(fd,masterinfo,10)!=10) {
-							printf("%s: can't read '.masterinfo'\n",name);
-							close(fd);
-							return -1;
-						}
-					} else if (stb.st_size==14) {
-						if (read(fd,masterinfo,14)!=14) {
-							printf("%s: can't read '.masterinfo'\n",name);
-							close(fd);
-							return -1;
-						}
-					} else if (stb.st_size==22) {
-						if (read(fd,masterinfo,22)!=22) {
-							printf("%s: can't read '.masterinfo'\n",name);
-							close(fd);
-							return -1;
-						}
+					if (read(fd,masterinfo,(size_t)stb.st_size)!=stb.st_size) {
+						printf("%s: can't read '.masterinfo'\n",name);
+						close(fd);
+						return -1;
 					}
 					close(fd);
 					miptr = masterinfo;
@@ -482,12 +468,13 @@ void mfstoolsexe(cv_t *cv) {
 		usagefull(cv);
 	}
 	if (cv->argc == 2 && strcmp(cv->argv[1], "create") == 0) {
+		size_t nameptr_size = sizeof(symlinkErrRap) - 24 - COMM_PREFIX_LEN;
 		fprintf(stderr,"create symlinks\n");
 		while (tab->name) {
 			if (!(tab->flags&(HIDE_F))) {// (HIDE_F|OBSOLETE_F)
-				strcpy(nameptr, tab->name);
+				snprintf(nameptr, nameptr_size, "%s", tab->name);
 				if (symlink(cv->argv[0], symlinkstr) < 0) {
-					strcat(nameptr, "'");
+					snprintf(nameptr, nameptr_size, "%s'", tab->name);
 					perror(symlinkErrRap);
 				} else {
 					fprintf(stderr,"\tlink '%s' done\n", symlinkstr);

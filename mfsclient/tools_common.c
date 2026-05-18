@@ -346,78 +346,6 @@ void print_number_quota(const char *prefix, const char *suffix, uint64_t number,
 	}
 }
 
-int bsd_basename(const char *path,char *bname) {	//snapshot:make/remove_snapshot()
-	const char *endp, *startp;
-
-	// Empty or NULL string gets treated as "."
-	if (path == NULL || *path == '\0') {
-		(void)strcpy(bname, ".");
-		return 0;
-	}
-
-	// Strip trailing slashes
-	endp = path + strlen(path) - 1;
-	while (endp > path && *endp == '/') {
-		endp--;
-	}
-
-	// All slashes becomes "/"
-	if (endp == path && *endp == '/') {
-		(void)strcpy(bname, "/");
-		return 0;
-	}
-
-	// Find the start of the base
-	startp = endp;
-	while (startp > path && *(startp - 1) != '/') {
-		startp--;
-	}
-	if (endp - startp + 2 > PATH_MAX) {
-		return -1;
-	}
-	(void)strncpy(bname, startp, endp - startp + 1);
-	bname[endp - startp + 1] = '\0';
-	return 0;
-}
-
-int bsd_dirname(const char *path,char *bname) {		//snapshot
-	const char *endp;
-
-	// Empty or NULL string gets treated as "."
-	if (path == NULL || *path == '\0') {
-		(void)strcpy(bname, ".");
-		return 0;
-	}
-
-	// Strip trailing slashes
-	endp = path + strlen(path) - 1;
-	while (endp > path && *endp == '/') {
-		endp--;
-	}
-
-	// Find the start of the dir
-	while (endp > path && *endp != '/') {
-		endp--;
-	}
-
-	// Either the dir is "/" or there are no slashes
-	if (endp == path) {
-		(void)strcpy(bname, *endp == '/' ? "/" : ".");
-		return 0;
-	} else {
-		do {
-			endp--;
-		} while (endp > path && *endp == '/');
-	}
-
-	if (endp - path + 2 > PATH_MAX) {
-		return -1;
-	}
-	(void)strncpy(bname, path, endp - path + 1);
-	bname[endp - path + 1] = '\0';
-	return 0;
-}
-
 void dirname_inplace(char *path) {					//snapshot
 	char *endp;
 
@@ -716,7 +644,7 @@ int open_master_conn(const char *name, uint32_t *inode, mode_t *mode, uint64_t *
 	for (;;) {
 		rpathlen = strlen(rpath);
 		if (rpathlen+strlen("/.masterinfo")<PATH_MAX) {
-			strcpy(rpath+rpathlen,"/.masterinfo");
+			memcpy(rpath+rpathlen,"/.masterinfo",sizeof("/.masterinfo"));
 			if (lstat(rpath,&stb)==0) {
 				if ((stb.st_ino==0x7FFFFFFF || stb.st_ino==0x7FFFFFFE) && stb.st_nlink==1 && stb.st_uid==0 && stb.st_gid==0 && (stb.st_size==10 || stb.st_size==14 || stb.st_size==22)) {
 					if (stb.st_ino==0x7FFFFFFE && inode!=NULL) {	// meta master
@@ -727,24 +655,10 @@ int open_master_conn(const char *name, uint32_t *inode, mode_t *mode, uint64_t *
 						(*inode)&=INODE_VALUE_MASK;
 					}
 					fd = open(rpath,O_RDONLY);
-					if (stb.st_size==10) {
-						if (read(fd,masterinfo,10)!=10) {
-							fprintf(stderr,"%s: can't read '.masterinfo'\n",name);
-							close(fd);
-							return -1;
-						}
-					} else if (stb.st_size==14) {
-						if (read(fd,masterinfo,14)!=14) {
-							fprintf(stderr,"%s: can't read '.masterinfo'\n",name);
-							close(fd);
-							return -1;
-						}
-					} else if (stb.st_size==22) {
-						if (read(fd,masterinfo,22)!=22) {
-							fprintf(stderr,"%s: can't read '.masterinfo'\n",name);
-							close(fd);
-							return -1;
-						}
+					if (read(fd,masterinfo,(size_t)stb.st_size)!=stb.st_size) {
+						fprintf(stderr,"%s: can't read '.masterinfo'\n",name);
+						close(fd);
+						return -1;
 					}
 					close(fd);
 					miptr = masterinfo;

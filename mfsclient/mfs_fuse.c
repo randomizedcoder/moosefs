@@ -59,6 +59,7 @@
 #include "mfsalloc.h"
 #include "lwthread.h"
 #include "MFSCommunication.h"
+#include "modestr.h"
 
 #include "mfsmount.h"
 #include "sustained_stats.h"
@@ -1191,52 +1192,6 @@ static void mfs_attr_to_stat(uint32_t inode,const uint8_t attr[ATTR_RECORD_SIZE]
 	stbuf->st_birthtime = attrctime;	// for future use
 #endif
 	stbuf->st_nlink = attrnlink;
-}
-
-static inline void mfs_makemodestr(char modestr[11],uint16_t mode) {
-	uint32_t i;
-	strcpy(modestr,"?rwxrwxrwx");
-	switch (mode & S_IFMT) {
-	case S_IFSOCK:
-		modestr[0] = 's';
-		break;
-	case S_IFLNK:
-		modestr[0] = 'l';
-		break;
-	case S_IFREG:
-		modestr[0] = '-';
-		break;
-	case S_IFBLK:
-		modestr[0] = 'b';
-		break;
-	case S_IFDIR:
-		modestr[0] = 'd';
-		break;
-	case S_IFCHR:
-		modestr[0] = 'c';
-		break;
-	case S_IFIFO:
-		modestr[0] = 'f';
-		break;
-	}
-	if (mode & S_ISUID) {
-		modestr[3] = 's';
-	}
-	if (mode & S_ISGID) {
-		modestr[6] = 's';
-	}
-	if (mode & S_ISVTX) {
-		modestr[9] = 't';
-	}
-	for (i=0 ; i<9 ; i++) {
-		if ((mode & (1<<i))==0) {
-			if (modestr[9-i]=='s' || modestr[9-i]=='t') {
-				modestr[9-i]&=0xDF;
-			} else {
-				modestr[9-i]='-';
-			}
-		}
-	}
 }
 
 static void mfs_makeattrstr(char *buff,uint32_t size,struct stat *stbuf) {

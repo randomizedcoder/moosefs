@@ -438,7 +438,7 @@ int pattern_parse_options(int option,char *optarg_value,pattern *pat) {
 				fprintf(stderr,"glob definition too long\n");
 				return -1;
 			}
-			strcpy(pat->glob_name, optarg_value);
+			snprintf(pat->glob_name, sizeof(pat->glob_name), "%s", optarg_value);
 			break;
 		case 'u':
 			if (pat->euid != PATTERN_EUGID_ANY) {
@@ -497,7 +497,7 @@ int pattern_parse_options(int option,char *optarg_value,pattern *pat) {
 				fprintf(stderr,"sclass name too long\n");
 				return -1;
 			}
-			strcpy(pat->sclass_name, optarg_value);
+			snprintf(pat->sclass_name, sizeof(pat->sclass_name), "%s", optarg_value);
 			pat->omask |= PATTERN_OMASK_SCLASS;
 			break;
 		case 't':

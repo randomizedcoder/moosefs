@@ -33,6 +33,7 @@ mfsmount_SOURCES = \
 	inoleng.c inoleng.h \
 	getgroups.c getgroups.h \
 	mfs_fuse.c mfs_fuse.h \
+	modestr.h \
 	mfs_meta_fuse.c mfs_meta_fuse.h \
 	mastercomm.c mastercomm.h \
 	extrapackets.c extrapackets.h \
@@ -151,6 +152,7 @@ mfstrashtool_CFLAGS = -DGLOB_TOOLS
 libmfstools_a_SOURCES = \
 	tools_packetserializer.c tools_packetserializer.h \
 	tools_common.c tools_common.h \
+	bsd_path.c bsd_path.h \
 	../mfscommon/labelparser.c ../mfscommon/labelparser.h \
 	../mfscommon/timeparser.c ../mfscommon/timeparser.h \
 	../mfscommon/clocks.c ../mfscommon/clocks.h \

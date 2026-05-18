@@ -141,7 +141,7 @@ int statsdump_parse (int32_t **stats,const char *opt) {
 			add++;
 		}
 	}
-	strcpy(str,opt);
+	memcpy(str,opt,strlen(opt)+1);
 	*stats = realloc(*stats,(cnt+add+1)*sizeof(int32_t));
 	if ((*stats)==NULL) {
 		free(str);
