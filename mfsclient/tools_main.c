@@ -254,7 +254,7 @@ int open_master_conn(const char *name, uint32_t *inode, mode_t *mode, uint64_t *
 	for (;;) {
 		rpathlen = strlen(rpath);
 		if (rpathlen+strlen("/.masterinfo")<PATH_MAX) {
-			strcpy(rpath+rpathlen,"/.masterinfo");
+			memcpy(rpath+rpathlen,"/.masterinfo",sizeof("/.masterinfo"));
 			if (lstat(rpath,&stb)==0) {
 				if ((stb.st_ino==0x7FFFFFFF || stb.st_ino==0x7FFFFFFE) && stb.st_nlink==1 && stb.st_uid==0 && stb.st_gid==0 && (stb.st_size==10 || stb.st_size==14 || stb.st_size==22)) {
 					if (stb.st_ino==0x7FFFFFFE && inode!=NULL) {	// meta master
