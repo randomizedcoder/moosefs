@@ -1,4 +1,4 @@
-TESTS = mfstest_datapack mfstest_clocks mfstest_crc32 mfstest_bitops mfstest_delayrun mfstest_strdup_strtok_restore mfstest_bsd_path
+TESTS = mfstest_datapack mfstest_clocks mfstest_crc32 mfstest_bitops mfstest_delayrun mfstest_strdup_strtok_restore mfstest_bsd_path mfstest_bounded_snprintf
 
 AM_CPPFLAGS = -I$(top_srcdir)/mfscommon
 
@@ -56,6 +56,11 @@ mfstest_bsd_path_SOURCES = \
 	../mfsclient/bsd_path.h ../mfsclient/bsd_path.c
 
 mfstest_bsd_path_CFLAGS = -I$(top_srcdir)/mfsclient
+
+mfstest_bounded_snprintf_SOURCES = \
+	mfstest_bounded_snprintf.c mfstest.h
+
+mfstest_bounded_snprintf_CFLAGS =
 
 distclean-local: distclean-am
 	-rm -rf ./$(DEPDIR)
