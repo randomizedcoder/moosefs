@@ -265,24 +265,10 @@ int open_master_conn(const char *name, uint32_t *inode, mode_t *mode, uint64_t *
 						(*inode)&=INODE_VALUE_MASK;
 					}
 					fd = open(rpath,O_RDONLY);
-					if (stb.st_size==10) {
-						if (read(fd,masterinfo,10)!=10) {
-							printf("%s: can't read '.masterinfo'\n",name);
-							close(fd);
-							return -1;
-						}
-					} else if (stb.st_size==14) {
-						if (read(fd,masterinfo,14)!=14) {
-							printf("%s: can't read '.masterinfo'\n",name);
-							close(fd);
-							return -1;
-						}
-					} else if (stb.st_size==22) {
-						if (read(fd,masterinfo,22)!=22) {
-							printf("%s: can't read '.masterinfo'\n",name);
-							close(fd);
-							return -1;
-						}
+					if (read(fd,masterinfo,(size_t)stb.st_size)!=stb.st_size) {
+						printf("%s: can't read '.masterinfo'\n",name);
+						close(fd);
+						return -1;
 					}
 					close(fd);
 					miptr = masterinfo;
