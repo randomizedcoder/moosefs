@@ -4,6 +4,8 @@
 #include <inttypes.h>
 #include <sys/types.h>
 
+#include "bsd_path.h"
+
 #define tcpread(s,b,l) tcptoread(s,b,l,10000,30000)
 #define tcpwrite(s,b,l) tcptowrite(s,b,l,10000,30000)
 
@@ -58,8 +60,6 @@ int open_master_conn(const char *name, uint32_t *inode, mode_t *mode, uint64_t *
 
 void print_humanized_number(const char *format, uint64_t number, uint8_t flags);
 void dirname_inplace(char *path);
-int bsd_basename(const char *path, char *bname);
-int bsd_dirname(const char *path, char *bname);
 
 int mystrmatch(const char *pat, const char *str, uint8_t insens);
 

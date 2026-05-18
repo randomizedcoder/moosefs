@@ -151,6 +151,7 @@ mfstrashtool_CFLAGS = -DGLOB_TOOLS
 libmfstools_a_SOURCES = \
 	tools_packetserializer.c tools_packetserializer.h \
 	tools_common.c tools_common.h \
+	bsd_path.c bsd_path.h \
 	../mfscommon/labelparser.c ../mfscommon/labelparser.h \
 	../mfscommon/timeparser.c ../mfscommon/timeparser.h \
 	../mfscommon/clocks.c ../mfscommon/clocks.h \
