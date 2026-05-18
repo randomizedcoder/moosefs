@@ -1,4 +1,4 @@
-TESTS = mfstest_datapack mfstest_clocks mfstest_crc32 mfstest_bitops mfstest_delayrun
+TESTS = mfstest_datapack mfstest_clocks mfstest_crc32 mfstest_bitops mfstest_delayrun mfstest_strdup_strtok_restore
 
 AM_CPPFLAGS = -I$(top_srcdir)/mfscommon
 
@@ -42,6 +42,14 @@ mfstest_delayrun_SOURCES = \
 mfstest_delayrun_LDADD = $(PTHREAD_LIBS)
 mfstest_delayrun_CFLAGS = $(PTHREAD_CFLAGS) -D_USE_PTHREADS
 mfstest_delayrun_CPPFLAGS = $(PTHREAD_CPPFLAGS) -I$(top_srcdir)/mfscommon
+
+# Unit test for the strdup+strtok+memcpy(str,opt,len+1) restore idiom
+# used in mfscommon/statsdump.c:statsdump_parse(). Exercises the idiom
+# in isolation; does not link against statsdump.c itself.
+mfstest_strdup_strtok_restore_SOURCES = \
+	mfstest_strdup_strtok_restore.c mfstest.h
+
+mfstest_strdup_strtok_restore_CFLAGS =
 
 distclean-local: distclean-am
 	-rm -rf ./$(DEPDIR)
