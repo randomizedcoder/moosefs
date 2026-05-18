@@ -7,6 +7,7 @@ TESTS = \
 	mfstest_bounded_snprintf \
 	mfstest_bsd_path \
 	mfstest_memcpy_literal_append \
+	mfstest_modestr \
 	mfstest_strdup_strtok_restore
 
 AM_CPPFLAGS = -I$(top_srcdir)/mfscommon
@@ -67,6 +68,12 @@ mfstest_memcpy_literal_append_SOURCES = \
 	mfstest_memcpy_literal_append.c mfstest.h
 
 mfstest_memcpy_literal_append_CFLAGS =
+
+mfstest_modestr_SOURCES = \
+	mfstest_modestr.c mfstest.h \
+	../mfsclient/modestr.h
+
+mfstest_modestr_CFLAGS = -I$(top_srcdir)/mfsclient
 
 # Unit test for the strdup+strtok+memcpy(str,opt,len+1) restore idiom
 # used in mfscommon/statsdump.c:statsdump_parse(). Exercises the idiom

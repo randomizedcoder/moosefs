@@ -33,6 +33,7 @@ mfsmount_SOURCES = \
 	inoleng.c inoleng.h \
 	getgroups.c getgroups.h \
 	mfs_fuse.c mfs_fuse.h \
+	modestr.h \
 	mfs_meta_fuse.c mfs_meta_fuse.h \
 	mastercomm.c mastercomm.h \
 	extrapackets.c extrapackets.h \
