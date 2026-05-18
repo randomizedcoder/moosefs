@@ -1447,7 +1447,7 @@ int fs_connect(uint8_t oninit,struct connect_args_t *cargs) {
 					mfs_log(MFSLOG_SYSLOG,MFSLOG_NOTICE,"mfsmaster %s - got redirect to %s",masterstrip,newmasterstrip);
 				}
 				masterip = newmasterip;
-				strcpy(masterstrip,newmasterstrip);
+				snprintf(masterstrip,STRIPSIZE,"%s",newmasterstrip);
 				tcpclose(fd);
 				fd = -1;
 			}
